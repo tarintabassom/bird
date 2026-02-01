@@ -1,0 +1,201 @@
+#1 Binomial 
+set.seed(98)
+x = rbinom(100, size=1, prob=0.3)
+loglik_bernoulli= function(p) {
+  sum(dbinom(x, size=1, prob=p, log=TRUE))
+}
+p_values = seq(0.001, 0.99, length=1000)
+logL_bernoulli = sapply(p_values, loglik_bernoulli)
+plot(p_values, logL_bernoulli, type="l", lty=3, lwd=3, 
+main="Log-Likelihood vs p for Bernoulli", xlab=expression(p), 
+ylab="Log-Likelihood", col="blue")
+abline(v=p_values[which.max(logL_bernoulli)], lty=2, lwd=2, col="red")
+# Numerical MLE
+p_values[which.max(logL_bernoulli)]
+
+#2 Poisson
+set.seed(98)
+x= rpois(100, lambda=3)
+loglik_poisson=function(lambda) {
+  sum(dpois(x, lambda=lambda, log=TRUE))
+}
+lambda_values = seq(0.1, 10, length=200)
+logL_poisson = sapply(lambda_values, loglik_poisson)
+plot(lambda_values, logL_poisson, type="l", lwd=2, col="purple",
+main="Log-Likelihood vs Lambda for Poisson", xlab=expression(lambda),
+ylab="Log-Likelihood")
+abline(v=lambda_values[which.max(logL_poisson)], col="red", lwd=2, lty=2)
+# Numerical MLE
+lambda_values[which.max(logL_poisson)]
+
+#3 geometric 
+set.seed(98)
+x = rgeom(100, prob=0.2)
+loglik_geom = function(p) {
+  sum(dgeom(x, prob=p, log=TRUE))
+}
+p_values = seq(0.001, 0.99, length=1000)
+logL_geom = sapply(p_values, loglik_geom)
+plot(p_values, logL_geom, type="l", lwd=2, col="blue",
+main="Log-Likelihood vs p for Geometric", xlab=expression(p),
+ylab="Log-Likelihood")
+abline(v=p_values[which.max(logL_geom)], col="red", lwd=2, lty=2)
+# Numerical MLE
+p_values[which.max(logL_geom)]
+
+#4 Hyper geometric
+set.seed(98)
+x = rhyper(100, m=20, n=30, k=10)  # N=50, K=20
+loglik_hyper = function(m) {
+  sum(dhyper(x, m=m, n=30, k=10, log=TRUE))
+}
+m_values = seq(1, 49, length=49)  # Integers
+logL_hyper = sapply(m_values, loglik_hyper)
+plot(m_values, logL_hyper, type="l", lwd=2, col="orange",
+main="Log-Likelihood vs m for Hypergeometric", xlab="m (successes in pop)", ylab="Log-Likelihood")
+abline(v=m_values[which.max(logL_hyper)], col="red", lwd=2, lty=2)
+# Numerical MLE
+m_values[which.max(logL_hyper)]
+
+#5 neg binomial 
+set.seed(98)
+x = rnbinom(100, size=5, prob=0.3)
+x
+loglik_nbinom = function(p) {
+  sum(dnbinom(x, size=5, prob=p, log=TRUE))
+}
+p_values = seq(0.001, 0.99, length=1000)
+logL_nbinom = sapply(p_values, loglik_nbinom)
+plot(p_values, logL_nbinom, type="l", lwd=2, col="red",
+main="Log-Likelihood vs p for Negative Binomial", xlab=expression(p),
+ylab="Log-Likelihood")
+abline(v=p_values[which.max(logL_nbinom)], col="red", lwd=2, lty=2)
+# Numerical MLE
+p_values[which.max(logL_nbinom)]
+
+#6 exponential
+set.seed(98)
+x = rexp(100, rate=0.5)
+x
+loglik_exp = function(lambda) {
+  sum(dexp(x, rate=lambda, log=TRUE))
+}
+lambda_values = seq(0.1, 1, length=100)
+logL_exp = sapply(lambda_values, loglik_exp)
+plot(lambda_values, logL_exp, type="l", lwd=2, col="darkgreen",
+main="Log-Likelihood vs Rate (λ) for Exponential", xlab=expression(lambda), 
+ylab="Log-Likelihood")
+abline(v=lambda_values[which.max(logL_exp)], col="red", lwd=2, lty=2)
+# Numerical MLE
+lambda_values[which.max(logL_exp)]
+
+#7 gamma
+set.seed(98)
+x = rgamma(100, shape=2, rate=0.5)
+x
+loglik_gamma = function(beta) {
+  sum(dgamma(x, shape=2, rate=beta, log=TRUE))
+}
+beta_values = seq(0.1, 1, length=100)
+logL_gamma = sapply(beta_values, loglik_gamma)
+plot(beta_values, logL_gamma, type="l", lwd=2, col="purple", 
+main="Log-Likelihood vs Rate (β) for Gamma", xlab=expression(beta), 
+ylab="Log-Likelihood")
+abline(v=beta_values[which.max(logL_gamma)], col="red", lwd=2, lty=2)
+# Numerical MLE
+beta_values[which.max(logL_gamma)]
+
+#8 beta
+set.seed(98)
+x = rbeta(100, shape1=2, shape2=5)
+x
+loglik_beta = function(alpha) {
+  sum(dbeta(x, shape1=alpha, shape2=5, log=TRUE))
+}
+alpha_values = seq(0.1, 5, length=100)
+logL_beta = sapply(alpha_values, loglik_beta)
+plot(alpha_values, logL_beta, type="l", lwd=2, col="blue",
+main="Log-Likelihood vs α for Beta", xlab=expression(alpha), 
+ylab="Log-Likelihood")
+abline(v=alpha_values[which.max(logL_beta)], col="red", lwd=2, lty=2)
+# Numerical MLE
+alpha_values[which.max(logL_beta)] 
+
+#9 normal sigma 2 
+set.seed(98)
+x = rnorm(100, mean=10, sd=3)
+x
+loglik_norm = function(sigma2) {
+  sum(dnorm(x, mean=10, sd=sqrt(sigma2), log=TRUE))
+}
+sigma2_values = seq(1, 15, length=100)
+logL_norm = sapply(sigma2_values, loglik_norm)
+plot(sigma2_values, logL_norm, type="l", lwd=2,
+main="Log-Likelihood vs σ² for Normal", xlab=expression(sigma^2), 
+ylab="Log-Likelihood", col="green")
+abline(v=sigma2_values[which.max(logL_norm)], col="red", lwd=2, lty=2)
+# Numerical MLE
+sigma2_values[which.max(logL_norm)] 
+
+#9 normal mu 
+set.seed(98)
+x = rnorm(100, mean = 10, sd = 3)
+loglik_norm_mu = function(mu) {
+  sum(dnorm(x, mean = mu, sd = 3, log = TRUE))
+}
+mu_values = seq(7, 13, length = 100)
+logL_norm = sapply(mu_values, loglik_norm_mu)
+plot(mu_values, logL_norm,type = "l", lwd  = 2,col  = "green",
+     main = "Log-Likelihood vs μ for Normal (σ = 3 fixed)",xlab = expression(mu),
+     ylab = "Log-Likelihood")
+abline(v = mu_values[which.max(logL_norm)],col = "red", lwd = 2, lty = 2)
+# Numerical MLE for μ
+mu_values[which.max(logL_norm)]
+
+#10 weibull
+set.seed(98)
+x = rweibull(100, shape=1.5, scale=1)
+x
+loglik_weibull = function(k) {
+  sum(dweibull(x, shape=k, scale=1, log=TRUE))
+}
+k_values = seq(0.5, 3, length=100)
+logL_weibull = sapply(k_values, loglik_weibull)
+plot(k_values, logL_weibull, type="l", lwd=2, col="orange",
+main="Log-Likelihood vs Shape (k) for Weibull", xlab="k",
+ylab="Log-Likelihood")
+abline(v=k_values[which.max(logL_weibull)], col="red", lwd=2, lty=2)
+# Numerical MLE
+k_values[which.max(logL_weibull)]
+
+#11 lognormal
+set.seed(98)
+x = rlnorm(100, meanlog=0, sdlog=1)
+x
+loglik_lnorm = function(sigma) {
+  sum(dlnorm(x, meanlog=0, sdlog=sigma, log=TRUE))
+}
+sigma_values = seq(0.1, 2, length=100)
+logL_lnorm = sapply(sigma_values, loglik_lnorm)
+plot(sigma_values, logL_lnorm, type="l", lwd=2, col="red", 
+main="Log-Likelihood vs σ for Log-Normal", xlab=expression(sigma),
+ylab="Log-Likelihood")
+abline(v=sigma_values[which.max(logL_lnorm)], col="red", lwd=2, lty=2)
+# Numerical MLE
+sigma_values[which.max(logL_lnorm)]
+
+
+#12 truncated normal
+library(truncnorm)
+set.seed(98)
+x <- rtruncnorm(100, a=0, b=Inf, mean=0, sd=1)
+loglik_truncnorm <- function(sigma) {
+  sum(log(dtruncnorm(x, a=0, b=Inf, mean=0, sd=sigma)))
+}
+sigma_values <- seq(0.1, 2, length=100)
+logL_truncnorm <- sapply(sigma_values, loglik_truncnorm)
+plot(sigma_values, logL_truncnorm, type="l", lwd=2, col="purple", main="Log-Likelihood vs σ for Truncated Normal", xlab=expression(sigma), ylab="Log-Likelihood")
+abline(v=sigma_values[which.max(logL_truncnorm)], col="red", lwd=2, lty=2)
+# Numerical MLE
+sigma_values[which.max(logL_truncnorm)] 
+
