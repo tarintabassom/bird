@@ -1,0 +1,306 @@
+#1 binomial
+set.seed(123)
+x = rbinom(200, size = 1, prob = 0.4)
+
+neglogl_bern = function(par) {
+  p = par[1]
+  if (p <= 0 | p >= 1) return(1e10)
+  -sum(dbinom(x, size = 1, prob = p, log = TRUE))
+}
+
+mle_bern = optim(par = c(p = 0.5),fn = neglogl_bern,hessian = TRUE)
+
+mle_bern$par
+mle_bern$hessian
+mle_bern$convergence
+
+# Graphical Illustration: Fitted Bernoulli
+barplot(table(factor(x, 0:1))/length(x), col = "lightgreen",
+        main = "MLE Fit – Bernoulli Distribution",
+        ylim = c(0, 1), names.arg = c("0", "1"))
+points(1:2 - 0.5, c(1-mle_bern$par[1], mle_bern$par[1]),
+       pch = 19, col = "darkgreen", cex = 1.8)
+legend("topright", legend = "Fitted Bernoulli", col = "darkgreen", pch = 19)
+
+#2 poisson
+set.seed(123)
+x = rpois(200, lambda = 3.5)
+
+neglogl_pois = function(par) {
+  lambda = par[1]
+  if (lambda <= 0) return(1e10)
+  -sum(dpois(x, lambda = lambda, log = TRUE))
+}
+
+mle_pois = optim(par = c(lambda = 2),
+                  fn = neglogl_pois,
+                  hessian = TRUE)
+
+mle_pois$par
+mle_pois$hessian
+mle_pois$convergence
+
+# Graphical Illustration: Fitted Poisson
+hist(x, breaks = 0:max(x)+0.5, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit – Poisson Distribution")
+points(0:max(x), dpois(0:max(x), lambda = mle_pois$par[1]),
+       col = "darkgreen", pch = 19, cex = 1.2, type = "b")
+legend("topright", legend = "Fitted Poisson", col = "darkgreen", lwd = 2)
+
+#3 geometric
+set.seed(123)
+x = rgeom(200, prob = 0.35)
+
+neglogl_geom = function(par) {
+  p = par[1]
+  if (p <= 0 | p >= 1) return(1e10)
+  -sum(dgeom(x, prob = p, log = TRUE))
+}
+
+mle_geom = optim(par = c(p = 0.5),
+                  fn = neglogl_geom,
+                  hessian = TRUE)
+
+mle_geom$par
+mle_geom$hessian
+mle_geom$convergence
+
+# Graphical Illustration: Fitted Geometric
+hist(x, breaks = seq(-0.5, max(x)+0.5, 1), freq = FALSE, col = "lightgreen",
+     main = "MLE Fit – Geometric Distribution")
+points(0:max(x), dgeom(0:max(x), prob = mle_geom$par[1]),
+       col = "darkgreen", pch = 19, cex = 1.2, type = "b")
+legend("topright", legend = "Fitted Geometric", col = "darkgreen", lwd = 2)
+
+#4 hyper geometric
+set.seed(123)
+x = rhyper(200, m = 18, n = 32, k = 20)   # true K=18
+
+neglogl_hyper = function(par) {
+  K = round(par[1])
+  if (K < max(x) | K > 50 - (20 - max(x))) return(1e10)
+  -sum(dhyper(x, m = K, n = 50 - K, k = 20, log = TRUE))
+}
+
+mle_hyper = optim(par = c(K = 20),
+                   fn = neglogl_hyper,
+                   hessian = TRUE)
+
+mle_hyper$par
+mle_hyper$hessian
+mle_hyper$convergence
+
+# Graphical Illustration: Fitted Hypergeometric
+hist(x, breaks = seq(-0.5, 20.5, 1), freq = FALSE, col = "lightgreen",
+     main = "MLE Fit – Hypergeometric (N=50, n=20)")
+points(0:20, dhyper(0:20, m = round(mle_hyper$par[1]), n = 50-round(mle_hyper$par[1]), k = 20),
+       col = "darkgreen", pch = 19, cex = 1.2, type = "b")
+legend("topright", legend = "Fitted Hypergeometric", col = "darkgreen", lwd = 2)
+
+#5 neg binomial
+set.seed(123)
+x = rnbinom(200, size = 5, prob = 0.4)
+
+neglogl_nb = function(par) {
+  p = par[1]
+  if (p <= 0 | p >= 1) return(1e10)
+  -sum(dnbinom(x, size = 5, prob = p, log = TRUE))
+}
+
+mle_nb = optim(par = c(p = 0.5),
+                fn = neglogl_nb,
+                hessian = TRUE)
+
+mle_nb$par
+mle_nb$hessian
+mle_nb$convergence
+
+# Graphical Illustration: Fitted Negative Binomial
+hist(x, breaks = seq(-0.5, max(x)+0.5, 1), freq = FALSE, col = "lightgreen",
+     main = "MLE Fit – Negative Binomial (r=5)")
+curve(dnbinom(x, size = 5, prob = mle_nb$par[1]), add = TRUE,
+      col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted NegBinomial", col = "darkgreen", lwd = 2)
+
+#6 exponential
+set.seed(123)
+x = rexp(200, rate = 0.5)
+
+negloglL_exp <- function(par) {
+  lambda = par[1]
+  if (lambda <= 0) return(1e10)
+  -sum(dexp(x, rate = lambda, log = TRUE))
+}
+
+mle_exp = optim(par = c(lambda = 1),
+                 fn = negloglL_exp,
+                 hessian = TRUE)
+
+mle_exp$par
+mle_exp$hessian
+mle_exp$convergence
+
+hist(x, breaks = 20, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit – Exponential Distribution")
+curve(dexp(x, rate = mle_exp$par[1]), add = TRUE,
+      col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Exponential", col = "darkgreen", lwd = 2)
+
+#7 gamma
+set.seed(123)
+x = rgamma(200, shape = 2.5, rate = 1.2)
+
+neglogL_gamma = function(par) {
+  alpha = par[1]
+  beta  = par[2]
+  if (alpha <= 0 || beta <= 0) return(1e10)
+  -sum(dgamma(x, shape = alpha, rate = beta, log = TRUE))
+}
+
+mle_gamma = optim(par = c(alpha = 2, beta = 1),
+                   fn = neglogL_gamma,
+                   hessian = TRUE)
+
+mle_gamma$par
+mle_gamma$hessian
+mle_gamma$convergence
+
+# Graphical Illustration: Fitted Gamma
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Gamma Distribution")
+curve(dgamma(x, shape = mle_gamma$par[1], rate = mle_gamma$par[2]),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Gamma", col = "darkgreen", lwd = 2)
+
+#8 beta
+set.seed(123)
+x = rbeta(200, shape1 = 3, shape2 = 4)
+
+neglogL_beta = function(par) {
+  alpha = par[1]
+  beta  = par[2]
+  if (alpha <= 0 || beta <= 0) return(1e10)
+  -sum(dbeta(x, shape1 = alpha, shape2 = beta, log = TRUE))
+}
+
+mle_beta = optim(par = c(alpha = 2, beta = 2),
+                  fn = neglogL_beta,
+                  hessian = TRUE)
+
+mle_beta$par
+mle_beta$hessian
+mle_beta$convergence
+
+# Graphical Illustration: Fitted Beta
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Beta Distribution",
+     xlim = c(0,1))
+curve(dbeta(x, shape1 = mle_beta$par[1], shape2 = mle_beta$par[2]),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Beta", col = "darkgreen", lwd = 2)
+
+#9 normal
+set.seed(123)
+x <- rnorm(200, mean = 12, sd = 3.5)
+
+neglogL_norm  = function(par) {
+  mu    = par[1]
+  sigma = par[2]
+  if (sigma <= 0) return(1e10)
+  -sum(dnorm(x, mean = mu, sd = sigma, log = TRUE))
+}
+
+mle_norm = optim(par = c(mu = 10, sigma = 3),
+                  fn = neglogL_norm,
+                  hessian = TRUE)
+
+mle_norm$par
+mle_norm$hessian
+mle_norm$convergence
+
+# Graphical Illustration: Fitted Normal
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Normal Distribution")
+curve(dnorm(x, mean = mle_norm$par[1], sd = mle_norm$par[2]),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Normal", col = "darkgreen", lwd = 2)
+
+#10 weibull
+set.seed(123)
+x = rweibull(200, shape = 1.8, scale = 5)
+
+neglogL_weibull = function(par) {
+  shape = par[1]
+  scale = par[2]
+  if (shape <= 0 || scale <= 0) return(1e10)
+  -sum(dweibull(x, shape = shape, scale = scale, log = TRUE))
+}
+
+mle_weibull = optim(par = c(shape = 1.5, scale = 4),
+                     fn = neglogL_weibull,
+                     hessian = TRUE)
+
+mle_weibull$par
+mle_weibull$hessian
+mle_weibull$convergence
+
+# Graphical Illustration: Fitted Weibull
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Weibull Distribution")
+curve(dweibull(x, shape = mle_weibull$par[1], scale = mle_weibull$par[2]),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Weibull", col = "darkgreen", lwd = 2)
+
+#11 lognormal
+set.seed(123)
+x = rlnorm(200, meanlog = 2, sdlog = 0.7)
+
+neglogL_lnorm = function(par) {
+  meanlog = par[1]
+  sdlog   = par[2]
+  if (sdlog <= 0) return(1e10)
+  -sum(dlnorm(x, meanlog = meanlog, sdlog = sdlog, log = TRUE))
+}
+
+mle_lnorm = optim(par = c(meanlog = 1.8, sdlog = 0.8),
+                   fn = neglogL_lnorm,
+                   hessian = TRUE)
+
+mle_lnorm$par
+mle_lnorm$hessian
+mle_lnorm$convergence
+
+# Graphical Illustration: Fitted Log-normal
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Log-normal Distribution")
+curve(dlnorm(x, meanlog = mle_lnorm$par[1], sdlog = mle_lnorm$par[2]),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Log-normal", col = "darkgreen", lwd = 2)
+
+#12 truncated normal
+set.seed(123)
+x = extraDistr::rtnorm(200, mean = 10, sd = 4, a = 3, b = 18)
+
+neglogL_truncnorm = function(par) {
+  mu    = par[1]
+  sigma = par[2]
+  if (sigma <= 0) return(1e10)
+  -sum(extraDistr::dtnorm(x, mean = mu, sd = sigma, a = 3, b = 18, log = TRUE))
+}
+
+mle_truncnorm = optim(par = c(mu = 9, sigma = 3.5),
+                       fn = neglogL_truncnorm,
+                       hessian = TRUE)
+
+mle_truncnorm$par
+mle_truncnorm$hessian
+mle_truncnorm$convergence
+
+# Graphical Illustration: Fitted Truncated Normal
+hist(x, breaks = 25, freq = FALSE, col = "lightgreen",
+     main = "MLE Fit - Truncated Normal (3, 18)")
+curve(extraDistr::dtnorm(x, mean = mle_truncnorm$par[1],
+                         sd = mle_truncnorm$par[2], a = 3, b = 18),
+      add = TRUE, col = "darkgreen", lwd = 2)
+legend("topright", legend = "Fitted Truncated Normal", col = "darkgreen", lwd = 2)
+
